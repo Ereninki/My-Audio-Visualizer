@@ -24,6 +24,10 @@
         let analyzer; // the audio analyzer!
         let data; // frequency data
 
+        let activeBar = null;
+        let osc;
+        let gainNode;
+
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
             audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
@@ -35,6 +39,7 @@
             analyzer.connect(audioCtx.destination); // send to your speakers
 
             analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+            analyzer.smoothingTimeConstant = 0.8;
 
             data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
@@ -43,6 +48,21 @@
 
             audioCtx.resume();
         };
+
+        canvas.onpointerdown = (mouse) => {
+            activeBar = Math.floor((mouse.offsetX / canvas.width) * 64);
+            osc = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+            osc.frequency.value = 150 + activeBar * 25;
+            osc.connect(gainNode).connect(audioCtx.destination);
+            osc.start();
+        }
+
+        canvas.onpointerup = (mouse) => {
+            activeBar = null;
+            osc.stop();
+        }
+
         function draw() { // define a function called 'draw'
             analyzer.getByteFrequencyData(data);
 
@@ -50,14 +70,15 @@
 
             const barWidth = canvas.width / data.length; // define a bar width
 
-            for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                const height = data[i];
+            for (let i = 0; i < 44; i++) { // loop through all frequencies in our data
+                const height = (data[i] / 255) * canvas.height;
+                ctx.fillStyle = `hsl(${i / data.length * 30}, 80%, 55%)`;
 
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height - height,
                     barWidth - 1,
-                    height
+                    height -1
                 ); // create one bar!
             }
         requestAnimationFrame(draw);
