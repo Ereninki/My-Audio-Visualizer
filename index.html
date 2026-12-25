@@ -57,6 +57,11 @@
 
         canvas.onpointerdown = (mouse) => {
             activeBar = Math.floor((mouse.offsetX - x_start) / barWidth);
+            if (activeBar < 0) {
+                activeBar = 0;
+            } else if (activeBar > 43) {
+                activeBar = 43;
+            }
             if (osc != null) {
                 osc.disconnect();
                 osc.stop();
