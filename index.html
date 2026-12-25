@@ -5,15 +5,19 @@
     <title>Audio Visualizer</title>
 </head>
 <body style="background-color: black; color: white;">
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
+    <h1 style="text-align: center;">MY AUDIO VISUALIZER</h1>
     <canvas id="canvas" width="800" height="300" style="display: block; margin: 150px auto"></canvas>
-
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <input type="file" id="file" accept="audio/*">
+        <audio id="audio" controls></audio>
+    </div>
     <script>
         const file = document.getElementById("file"); // file uploader
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+
+        audio.volume = 0.70;
 
         file.onchange = () => { // makes the function run whenever you upload a file
             if (!file.files.length) return; // only run if a file was selected
@@ -61,8 +65,8 @@
                 activeBar = Math.floor((mouse.offsetX - x_start) / barWidth);
                 if (activeBar < 0) {
                     activeBar = 0;
-                } else if (activeBar > 44) {
-                    activeBar = 44;
+                } else if (activeBar > 43) {
+                    activeBar = 43;
                 }
                 if (osc != null) {
                     osc.disconnect();
@@ -101,7 +105,7 @@
                 the_starting_hz = 200;
                 the_finish_hz = 800;
                 result_hz = the_starting_hz + the_ratio * (the_finish_hz - the_starting_hz);
-                gainNode.gain.value = the_ratio * 1.3;
+                gainNode.gain.value = the_ratio * 0.8;
                 osc.frequency.value = result_hz + activeBar * 15;
             }
 
