@@ -7,7 +7,7 @@
 <body style="background-color: black; color: white;">
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300" style="display: block; margin: 100px auto"></canvas>
+    <canvas id="canvas" width="800" height="300" style="display: block; margin: 150px auto"></canvas>
 
     <script>
         const file = document.getElementById("file"); // file uploader
@@ -33,6 +33,7 @@
         let result_hz;
         let barWidth;
         let x_start;
+        let centerY = (canvas.height / 2) - 10;
 
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
@@ -110,14 +111,20 @@
             x_start = (canvas.width - 44 * barWidth) / 2
 
             for (let i = 0; i < 44; i++) { // loop through all frequencies in our data
-                const height = (data[i] / 255) * canvas.height;
+                const height = (data[i] / 255) * (data[i] / 255) * centerY;
                 ctx.fillStyle = `hsl(${i / data.length * 30}, 80%, 55%)`;
 
                 ctx.fillRect(
                     x_start + i * barWidth,
-                    canvas.height - height,
+                    centerY - height,
                     barWidth - 1,
-                    height -1
+                    height - 1
+                ); // create one bar!
+                ctx.fillRect(
+                    x_start + i * barWidth,
+                    centerY,
+                    barWidth - 1,
+                    height - 1
                 ); // create one bar!
             }
         requestAnimationFrame(draw);
