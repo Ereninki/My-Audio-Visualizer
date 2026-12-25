@@ -7,7 +7,7 @@
 <body style="background-color: black; color: white;">
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <canvas id="canvas" width="800" height="300" style="display: block; margin: 100px auto"></canvas>
 
     <script>
         const file = document.getElementById("file"); // file uploader
@@ -56,21 +56,23 @@
         };
 
         canvas.onpointerdown = (mouse) => {
-            activeBar = Math.floor((mouse.offsetX - x_start) / barWidth);
-            if (activeBar < 0) {
-                activeBar = 0;
-            } else if (activeBar > 43) {
-                activeBar = 43;
+            if (mouse.offsetX >= x_start && mouse.offsetX <= x_start + 44 * barWidth) {
+                activeBar = Math.floor((mouse.offsetX - x_start) / barWidth);
+                if (activeBar < 0) {
+                    activeBar = 0;
+                } else if (activeBar > 44) {
+                    activeBar = 44;
+                }
+                if (osc != null) {
+                    osc.disconnect();
+                    osc.stop();
+                    osc = null;
+                }
+                osc = audioCtx.createOscillator();
+                gainNode = audioCtx.createGain();
+                osc.connect(gainNode).connect(audioCtx.destination);
+                osc.start();
             }
-            if (osc != null) {
-                osc.disconnect();
-                osc.stop();
-                osc = null;
-            }
-            osc = audioCtx.createOscillator();
-            gainNode = audioCtx.createGain();
-            osc.connect(gainNode).connect(audioCtx.destination);
-            osc.start();
         }
 
         canvas.onpointerup = (mouse) => {
