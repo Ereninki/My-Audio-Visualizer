@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Audio Visualizer</title>
 </head>
-<body>
+<body style="background-color: black; color: white;">
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
     <canvas id="canvas" width="800" height="300"></canvas>
@@ -69,6 +69,13 @@
         canvas.onpointerup = (mouse) => {
             activeBar = null;
             osc?.stop();
+            osc = null;
+        }
+
+        canvas.onpointermove = (mouse) => {
+            if (activeBar != null && activeBar > -1 && activeBar < 44) {
+                activeBar = Math.floor((mouse.offsetX / canvas.width) * 64);
+            }
         }
 
         function draw() { // define a function called 'draw'
@@ -80,7 +87,7 @@
                 the_finish_hz = 800;
                 result_hz = the_starting_hz + the_ratio * (the_finish_hz - the_starting_hz);
                 gainNode.gain.value = the_ratio * 1.3;
-                osc.frequency.value = result_hz;
+                osc.frequency.value = result_hz + activeBar * 15;
             }
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
@@ -95,7 +102,7 @@
                     i * barWidth,
                     canvas.height - height,
                     barWidth - 1,
-                    height -1
+                    height -1 * 2
                 ); // create one bar!
             }
         requestAnimationFrame(draw);
