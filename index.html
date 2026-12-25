@@ -31,6 +31,8 @@
         let the_ratio;
         let the_finish_hz;
         let result_hz;
+        let barWidth;
+        let x_start;
 
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
@@ -54,7 +56,7 @@
         };
 
         canvas.onpointerdown = (mouse) => {
-            activeBar = Math.floor((mouse.offsetX / canvas.width) * 64);
+            activeBar = Math.floor((mouse.offsetX - x_start) / barWidth);
             if (osc != null) {
                 osc.disconnect();
                 osc.stop();
@@ -73,8 +75,13 @@
         }
 
         canvas.onpointermove = (mouse) => {
-            if (activeBar != null && activeBar > -1 && activeBar < 44) {
-                activeBar = Math.floor((mouse.offsetX / canvas.width) * 64);
+            if (activeBar != null) {
+                activeBar = Math.floor((mouse.offsetX - x_start) / barWidth);
+                if (activeBar < 0) {
+                    activeBar = 0;
+                } else if (activeBar > 43) {
+                    activeBar = 43;
+                }
             }
         }
 
@@ -92,17 +99,18 @@
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
-            const barWidth = canvas.width / data.length; // define a bar width
+            barWidth = canvas.width / data.length; // define a bar width
+            x_start = (canvas.width - 44 * barWidth) / 2
 
             for (let i = 0; i < 44; i++) { // loop through all frequencies in our data
                 const height = (data[i] / 255) * canvas.height;
                 ctx.fillStyle = `hsl(${i / data.length * 30}, 80%, 55%)`;
 
                 ctx.fillRect(
-                    i * barWidth,
+                    x_start + i * barWidth,
                     canvas.height - height,
                     barWidth - 1,
-                    height -1 * 2
+                    height -1
                 ); // create one bar!
             }
         requestAnimationFrame(draw);
