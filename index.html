@@ -55,14 +55,13 @@
 
         canvas.onpointerdown = (mouse) => {
             activeBar = Math.floor((mouse.offsetX / canvas.width) * 64);
+            if (osc != null) {
+                osc.disconnect();
+                osc.stop();
+                osc = null;
+            }
             osc = audioCtx.createOscillator();
             gainNode = audioCtx.createGain();
-            the_ratio = data[activeBar] / 255;
-            the_starting_hz = 200;
-            the_finish_hz = 800;
-            result_hz = the_starting_hz + the_ratio * (the_finish_hz - the_starting_hz);
-            gainNode.gain.value = the_ratio * 1.3;
-            osc.frequency.value = result_hz;
             osc.connect(gainNode).connect(audioCtx.destination);
             osc.start();
         }
@@ -74,6 +73,15 @@
 
         function draw() { // define a function called 'draw'
             analyzer.getByteFrequencyData(data);
+
+            if (activeBar != null) {
+                the_ratio = data[activeBar] / 255;
+                the_starting_hz = 200;
+                the_finish_hz = 800;
+                result_hz = the_starting_hz + the_ratio * (the_finish_hz - the_starting_hz);
+                gainNode.gain.value = the_ratio * 1.3;
+                osc.frequency.value = result_hz;
+            }
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
